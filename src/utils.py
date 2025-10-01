@@ -115,23 +115,6 @@ def compute_metrics(eval_pred):
     return {"rmse": rmse}
 
 
-class CustomTrainer(Trainer):
-    def __init__(self, class_weights, **kwargs):
-        super().__init__(**kwargs)
-        self.class_weights = class_weights
-
-    def compute_loss(self, model, inputs, return_outputs=False, **kwargs):
-        labels = inputs.get("labels")
-        outputs = model(**inputs)
-        logits = outputs.get("logits")
-
-        loss_fct = torch.nn.CrossEntropyLoss(
-            weight=self.class_weights.to(logits.device)
-        )
-        loss = loss_fct(logits.view(-1, self.model.config.num_labels), labels.view(-1))
-        return (loss, outputs) if return_outputs else loss
-
-
 def get_trainer(
     model,
     tokenizer,
